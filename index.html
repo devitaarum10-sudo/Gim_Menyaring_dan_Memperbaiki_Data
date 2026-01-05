@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agen Data: Misi Pembersihan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(-30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+    
+    @keyframes glow {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+      }
+      50% {
+        box-shadow: 0 0 40px rgba(102, 126, 234, 0.8);
+      }
+    }
+    
+    .card-enter {
+      animation: slideIn 0.5s ease-out;
+    }
+    
+    .pulse-animation {
+      animation: pulse 0.6s ease-in-out;
+    }
+    
+    .glow-animation {
+      animation: glow 2s ease-in-out infinite;
+    }
+    
+    .feedback-correct {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+    
+    .feedback-wrong {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    .level-locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: grayscale(100%);
+    }
+
+    .level-unlocked {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .level-unlocked:hover {
+      transform: scale(1.05);
+    }
+
+    .draggable-item {
+      cursor: grab;
+      transition: all 0.3s ease;
+      user-select: none;
+    }
+
+    .draggable-item:active {
+      cursor: grabbing;
+      opacity: 0.7;
+    }
+
+    .draggable-item.dragging {
+      opacity: 0.5;
+      transform: scale(1.05);
+    }
+
+    .drop-zone {
+      min-height: 100px;
+      transition: all 0.3s ease;
+      border: 3px dashed #cbd5e1;
+    }
+
+    .drop-zone.drag-over {
+      border-color: #667eea;
+      background-color: #e0e7ff;
+      transform: scale(1.02);
+    }
+
+    .drop-zone.filled {
+      border-style: solid;
+      border-color: #10b981;
+    }
+
+    .sortable-item {
+      cursor: move;
+      transition: all 0.3s ease;
+    }
+
+    .sortable-item:hover {
+      transform: translateX(10px);
+    }
+
+    .app-container {
+      height: 100%;
+      width: 100%;
+      overflow: auto;
+    }
+
+    .filter-tab {
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-tab:hover {
+      transform: scale(1.05);
+    }
+
+    .active-filter {
+      background: #667eea !important;
+      color: white !important;
+    }
+
+    .leaderboard-row {
+      border-bottom: 2px solid #f3f4f6;
+      transition: all 0.3s ease;
+    }
+
+    .leaderboard-row:hover {
+      background: #f9fafb;
+      transform: scale(1.01);
+    }
+
+    .rank-badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .rank-1 {
+      background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+      color: #92400e;
+    }
+
+    .rank-2 {
+      background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+      color: #1f2937;
+    }
+
+    .rank-3 {
+      background: linear-gradient(135deg, #cd7f32 0%, #e6a057 100%);
+      color: #ffffff;
+    }
+
+    .rank-other {
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="app-container"><!-- Main Menu Screen -->
+   <div id="main-menu-screen" class="min-h-full p-8" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="max-w-6xl mx-auto">
+     <div class="bg-white rounded-3xl shadow-2xl p-8 mb-8">
+      <div class="text-center mb-6">
+       <div class="text-8xl mb-4">
+        🕵️
+       </div>
+       <h1 id="game-title" class="text-5xl font-bold mb-4" style="color: #667eea;">Agen Data: Misi Pembersihan</h1>
+       <p id="mission-text" class="text-2xl mb-6" style="color: #4b5563;">Bantu sistem AI dengan membersihkan data!</p>
+      </div>
+      <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl p-6 mb-6">
+       <h2 class="text-2xl font-bold mb-4" style="color: #667eea;">Cara Bermain:</h2>
+       <ul class="grid grid-cols-2 gap-4">
+        <li class="flex items-start"><span class="text-3xl mr-3">🎯</span> <span class="text-lg" style="color: #4b5563;">Mainkan 5 level tantangan interaktif.</span></li>
+        <li class="flex items-start"><span class="text-3xl mr-3">🎮</span> <span class="text-lg" style="color: #4b5563;">Selesaikan soal dengan cepat dan tepat.</span></li>
+        <li class="flex items-start"><span class="text-3xl mr-3">⭐</span> <span class="text-lg" style="color: #4b5563;">Setiap soal memiliki nilai 20 poin.</span></li>
+        <li class="flex items-start"><span class="text-3xl mr-3">🏆</span> <span class="text-lg" style="color: #4b5563;">Raih skor tertinggi dan jadilah juara pertama.</span></li>
+       </ul>
+      </div>
+      <div class="mb-6"><label class="block text-xl font-bold mb-3 text-center" style="color: #667eea;">Nama Tim:</label> <input type="text" id="team-name-input" placeholder="Masukkan nama tim..." class="w-full px-6 py-4 text-xl border-4 rounded-2xl focus:outline-none focus:border-purple-500 text-center" style="border-color: #667eea;">
+      </div><button id="start-game-btn" class="w-full text-white text-3xl font-bold py-6 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"> Mulai Misi 🚀 </button>
+     </div>
+     <div class="bg-white rounded-3xl shadow-2xl p-8 mb-8">
+      <h2 class="text-3xl font-bold mb-6 text-center" style="color: #667eea;">Pilih Level:</h2>
+      <div id="level-grid" class="grid grid-cols-5 gap-4"><!-- Levels will be generated here -->
+      </div>
+     </div>
+     <div class="bg-white rounded-3xl shadow-2xl p-8"><!-- Champion Spotlight -->
+      <div id="champion-spotlight" class="hidden mb-8 p-8 rounded-3xl text-center glow-animation" style="background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);">
+       <div class="text-8xl mb-4">
+        👑🏆👑
+       </div>
+       <h2 class="text-5xl font-bold mb-4" style="color: #92400e;">JUARA 1</h2>
+       <p id="champion-team-name" class="text-4xl font-bold mb-2" style="color: #1f2937;">-</p>
+       <div class="grid grid-cols-3 gap-6 mt-6">
+        <div class="bg-white bg-opacity-50 rounded-2xl p-4">
+         <p class="text-lg font-semibold" style="color: #92400e;">Skor Tertinggi</p>
+         <p id="champion-score" class="text-4xl font-bold" style="color: #1f2937;">-</p>
+        </div>
+        <div class="bg-white bg-opacity-50 rounded-2xl p-4">
+         <p class="text-lg font-semibold" style="color: #92400e;">Waktu Terbaik</p>
+         <p id="champion-time" class="text-4xl font-bold" style="color: #1f2937;">-</p>
+        </div>
+        <div class="bg-white bg-opacity-50 rounded-2xl p-4">
+         <p class="text-lg font-semibold" style="color: #92400e;">Level Tercapai</p>
+         <p id="champion-level" class="text-4xl font-bold" style="color: #1f2937;">-</p>
+        </div>
+       </div>
+      </div>
+      <div class="flex justify-between items-center mb-6">
+       <h2 class="text-3xl font-bold" style="color: #667eea;">📊 Papan Skor Tim</h2>
+       <div class="flex gap-3"><button id="clear-history-btn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105"> 🗑Hapus Semua </button> <button id="refresh-leaderboard-btn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105"> 🔄 Refresh </button>
+       </div>
+      </div><!-- Filter Tabs -->
+      <div class="flex gap-2 mb-6 overflow-x-auto pb-2"><button class="filter-tab px-6 py-3 rounded-xl font-bold transition-all" data-filter="1" style="background: #e5e7eb; color: #4b5563;"> Level 1 🌱 </button> <button class="filter-tab px-6 py-3 rounded-xl font-bold transition-all" data-filter="2" style="background: #e5e7eb; color: #4b5563;"> Level 2 🎯 </button> <button class="filter-tab px-6 py-3 rounded-xl font-bold transition-all" data-filter="3" style="background: #e5e7eb; color: #4b5563;"> Level 3 ⚡ </button> <button class="filter-tab px-6 py-3 rounded-xl font-bold transition-all" data-filter="4" style="background: #e5e7eb; color: #4b5563;"> Level 4 🧩 </button> <button class="filter-tab px-6 py-3 rounded-xl font-bold transition-all" data-filter="5" style="background: #e5e7eb; color: #4b5563;"> Level 5 👑 </button>
+      </div><!-- Leaderboard Table -->
+      <div id="leaderboard-container" class="overflow-x-auto">
+       <table class="w-full">
+        <thead>
+         <tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+          <th class="py-4 px-4 text-left rounded-tl-xl">🏅 Rank</th>
+          <th class="py-4 px-4 text-left">👥 Nama Tim</th>
+          <th class="py-4 px-4 text-center">📚 Level</th>
+          <th class="py-4 px-4 text-center">⭐ Skor</th>
+          <th class="py-4 px-4 text-center">✅ Benar</th>
+          <th class="py-4 px-4 text-center">⏱️ Waktu</th>
+          <th class="py-4 px-4 text-center">📊 Akurasi</th>
+          <th class="py-4 px-4 text-center rounded-tr-xl">📅 Tanggal</th>
+         </tr>
+        </thead>
+        <tbody id="leaderboard-body"><!-- Data will be inserted here -->
+        </tbody>
+       </table>
+       <div id="no-data-message" class="hidden text-center py-12">
+        <div class="text-6xl mb-4">
+         📭
+        </div>
+        <p class="text-2xl font-bold" style="color: #6b7280;">Belum ada data hasil misi</p>
+        <p class="text-lg mt-2" style="color: #9ca3af;">Mulai misi untuk melihat hasil di sini!</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Game Screen -->
+   <div id="game-screen" class="hidden min-h-full p-6" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="max-w-7xl mx-auto">
+     <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+      <div class="grid grid-cols-4 gap-6 items-center">
+       <div class="flex items-center space-x-3"><span class="text-3xl">🕵️</span>
+        <div>
+         <p class="text-sm font-semibold" style="color: #6b7280;">Level</p>
+         <p id="current-level-display" class="text-3xl font-bold" style="color: #667eea;">1</p>
+        </div>
+       </div>
+       <div>
+        <p class="text-sm font-semibold" style="color: #6b7280;">Tim</p>
+        <p id="team-display" class="text-xl font-bold" style="color: #667eea;">-</p>
+       </div>
+       <div class="text-right">
+        <p class="text-sm font-semibold" style="color: #6b7280;">Skor</p>
+        <p id="score-display" class="text-3xl font-bold" style="color: #10b981;">0</p>
+       </div>
+       <div class="text-right">
+        <p class="text-sm font-semibold" style="color: #6b7280;">Waktu</p>
+        <p id="timer-display" class="text-3xl font-bold" style="color: #f59e0b;">00:00</p>
+       </div>
+      </div>
+     </div>
+     <div id="question-container" class="bg-white rounded-3xl shadow-2xl p-8 card-enter"><!-- Dynamic content will be inserted here -->
+     </div>
+    </div>
+   </div><!-- Result Screen -->
+   <div id="result-screen" class="hidden min-h-full flex items-center justify-center p-8" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl p-10">
+     <div class="text-center">
+      <div id="result-icon" class="text-9xl mb-6">
+       🎉
+      </div>
+      <h1 id="result-title" class="text-5xl font-bold mb-4" style="color: #667eea;">Level Selesai!</h1>
+      <p id="result-team-name" class="text-2xl mb-8" style="color: #4b5563;"></p>
+      <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl p-8 mb-8">
+       <div class="grid grid-cols-4 gap-6">
+        <div>
+         <p class="text-lg mb-2" style="color: #6b7280;">Level</p>
+         <p id="final-level" class="font-bold text-4xl" style="color: #667eea;">1</p>
+        </div>
+        <div>
+         <p class="text-lg mb-2" style="color: #6b7280;">Skor</p>
+         <p id="final-score" class="font-bold text-4xl" style="color: #10b981;">0</p>
+        </div>
+        <div>
+         <p class="text-lg mb-2" style="color: #6b7280;">Akurasi</p>
+         <p id="final-accuracy" class="font-bold text-4xl" style="color: #667eea;">0%</p>
+        </div>
+        <div>
+         <p class="text-lg mb-2" style="color: #6b7280;">Waktu</p>
+         <p id="final-time" class="font-bold text-4xl" style="color: #f59e0b;">00:00</p>
+        </div>
+       </div>
+      </div>
+      <div id="result-message" class="text-2xl p-6 rounded-2xl mb-8 font-semibold" style="background-color: #f3f4f6; color: #4b5563;"></div>
+      <div class="flex gap-4 justify-center"><button id="next-level-btn" class="hidden text-white text-2xl font-bold py-5 px-12 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);"> Level Berikutnya 🚀 </button> <button id="retry-level-btn" class="hidden text-white text-2xl font-bold py-5 px-12 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);"> Coba Lagi 🔄 </button> <button id="back-to-menu-btn" class="text-white text-2xl font-bold py-5 px-12 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"> Menu Utama 🏠 </button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    let gameState = {
+      teamName: '',
+      currentLevel: 1,
+      currentQuestion: 0,
+      score: 0,
+      correctAnswers: 0,
+      totalQuestions: 5,
+      isAnswered: false,
+      startTime: null,
+      timerInterval: null
+    };
+
+    let gameHistory = [];
+    let highestLevelUnlocked = 5;
+
+    const LEVEL_CONFIG = [
+      { level: 1, name: "Data Dasar", badge: "🌱", color: "#10b981", description: "Pilihan Ganda" },
+      { level: 2, name: "Drag & Drop", badge: "🎯", color: "#3b82f6", description: "Klasifikasi Data" },
+      { level: 3, name: "Pengelompokan Data", badge: "⚡", color: "#f59e0b", description: "Urutkan Proses" },
+      { level: 4, name: "Pemecahan Masalah", badge: "🧩", color: "#8b5cf6", description: "Matching" },
+      { level: 5, name: "Master AI", badge: "👑", color: "#ef4444", description: "Challenge Final" },
+    ];
+
+    const LEVEL_DATA = {
+      1: [
+        {
+          type: "multiple_choice",
+          icon: "🧹",
+          question: "Randi selalu memeriksa data digitalnya sebelum mengolahnya karena . . . .",
+          options: [
+            "proses pengolahan agar berjalan lebih cepat",
+            "informasi yang dihasilkan menjadi akurat",
+            "data dapat terlihat lebih rapi",
+            "perintah dari guru"
+          ],
+          correct: 1,
+          explanation: "Memeriksa dan membersihkan data adalah kunci untuk mendapatkan informasi yang akurat."
+        },
+        {
+          type: "multiple_choice",
+          icon: "👥",
+          question: "Saat mendata hobi, nama Andi tercatat dua kali dengan data yang identik. Masalah ini disebut . . . .",
+          options: [
+            "data hilang",
+            "data berlebih",
+            "data duplikat",
+            "data cadangan"
+          ],
+          correct: 2,
+          explanation: "Data duplikat adalah data yang tercatat lebih dari satu kali dengan informasi yang sama sehingga perlu diperiksa dan dibersihkan."
+        },
+        {
+          type: "multiple_choice",
+          icon: "🔍",
+          question: "Apa yang dimaksud dengan missing values dalam data?",
+          options: [
+            "Data yang hilang atau kosong.",
+            "Data yang terlalu banyak.",
+            "Data yang tidak penting.",
+            "Data yang sudah usang."
+          ],
+          correct: 0,
+          explanation: "Missing values adalah data yang hilang atau kosong. Data ini harus ditangani dengan diisi atau dihapus."
+        },
+        {
+          type: "multiple_choice",
+          icon: "⚠️",
+          question: "Jika dalam data tinggi badan murid terdapat angka '1700 cm', kesalahan apa yang terjadi?",
+          options: [
+            "Format angka salah.",
+            "Data terlalu detail.",
+            "Data terlalu panjang.",
+            "Data tidak masuk akal (outlier)."
+          ],
+          correct: 3,
+          explanation: "Angka 1700 cm adalah 'outlier' atau nilai ekstrem yang tidak wajar. Hal ini karena tinggi manusia normal sekitar 100-200 cm."
+        },
+        {
+          type: "multiple_choice",
+          icon: "📝",
+          question: "Tujuan utama pembersihan data adalah . . . .",
+          options: [
+            "meningkatkan akurasi dan kualitas",
+            "membuat data terlihat lebih menarik",
+            "mempercepat proses download",
+            "mengurangi ukuran dataset"
+          ],
+          correct: 0,
+          explanation: "Pembersihan data bertujuan untuk memastikan data bersih dan benar sehingga hasil pengolahan atau analisis menjadi lebih akurat dan dapat dipercaya."
+        }
+      ],
+      2: [
+        {
+          type: "drag_drop",
+          icon: "🎯",
+          question: "Klasifikasikan data berikut ke dalam kategori data bersih atau data kotor.",
+          items: [
+            { id: 1, text: "Data dengan kolom lengkap dan valid", category: "clean" },
+            { id: 2, text: "Data dengan 50% kolom kosong", category: "dirty" },
+            { id: 3, text: "Duplikasi dengan ID berbeda", category: "dirty" },
+            { id: 4, text: "Format standar dan konsisten", category: "clean" },
+            { id: 5, text: "Nilai yang terlalu besar atau terlalu kecil", category: "dirty" },
+            { id: 6, text: "Data terverifikasi dan ter-update", category: "clean" }
+          ],
+          categories: [
+            { id: "clean", label: "✅ Data Bersih", color: "#10b981" },
+            { id: "dirty", label: "��️ Data Kotor", color: "#ef4444" }
+          ],
+          explanation: "Data bersih adalah data yang lengkap, valid, dan konsisten. Data kotor memiliki masalah seperti duplikasi, missing values, atau outlier."
+        },
+        {
+          type: "drag_drop",
+          icon: "🔄",
+          question: "Cocokkan masalah data dengan cara perbaikannya.",
+          items: [
+            { id: 1, text: "Data Kosong", category: "isi" },
+            { id: 2, text: "Data Duplikat", category: "hapus" },
+            { id: 3, text: "Format Tidak Konsisten", category: "perbaiki" },
+            { id: 4, text: "Outlier Ekstrem", category: "hapus" },
+            { id: 5, text: "Typo pada Teks", category: "perbaiki" }
+          ],
+          categories: [
+            { id: "hapus", label: "🗑️ Hapus Data", color: "#ef4444" },
+            { id: "isi", label: "📥 Mengisi Data", color: "#3b82f6" },
+            { id: "perbaiki", label: "🔧 Perbaiki Data", color: "#f59e0b" }
+          ],
+          explanation: "Setiap jenis kesalahan memerlukan penanganan berbeda, seperti data duplikat harus dihapus, data kosong harus diisi, dan terdapat data yang harus diperbaiki."
+        },
+        {
+          type: "drag_drop",
+          icon: "���",
+          question: "Kelompokkan format data berikut berdasarkan kebenarannya.",
+          items: [
+            { id: 1, text: "Email valid: user@domain.com", category: "valid" },
+            { id: 2, text: "Email: user@@domain", category: "invalid" },
+            { id: 3, text: "Nomor HP: 081234567890", category: "valid" },
+            { id: 4, text: "Nomor HP: 08123abc", category: "invalid" },
+            { id: 5, text: "Tanggal: 2024-01-15", category: "valid" },
+            { id: 6, text: "Tanggal: 2024-13-45", category: "invalid" }
+          ],
+          categories: [
+            { id: "valid", label: "✅ Format Benar", color: "#10b981" },
+            { id: "invalid", label: "❌ Format Salah", color: "#ef4444" }
+          ],
+          explanation: "Data yang benar memiliki format yang sesuai dan dapat digunakan. Sedangkan data yang salah mengandung kesalahan penulisan atau format sehingga perlu diperbaiki atau dihapus."
+        },
+        {
+          type: "drag_drop",
+          icon: "🎨",
+          question: "Klasifikasikan tahap pengolahan data berikut.",
+          items: [
+            { id: 1, text: "Mengumpulkan data dari formulir.", category: "prep" },
+            { id: 2, text: "Memeriksa data yang kosong atau ganda.", category: "ai" },
+            { id: 3, text: "Memperbaiki kesalahan penulisan data.", category: "prep" },
+            { id: 4, text: "Menggunakan data untuk analisis.", category: "ai" },
+            { id: 5, text: "Menarik kesimpulan dari data.", category: "prep" },
+            { id: 6, text: "Menyajikan hasil data dalam laporan", category: "ai" }
+          ],
+          categories: [
+            { id: "prep", label: "🧹 Pembersihan Data", color: "#3b82f6" },
+            { id: "ai", label: "📊 Penggunaan Data", color: "#8b5cf6" }
+          ],
+          explanation: "Sebelum data digunakan, data perlu dikumpulkan, diperiksa, dan diperbaiki terlebih dahulu. Data yang sudah bersih kemudian dapat digunakan untuk analisis dan penarikan kesimpulan."
+        },
+        {
+          type: "drag_drop",
+          icon: "⚡",
+          question: "Identifikasi kualitas data survei kesehatan berikut.",
+          items: [
+            { id: 1, text: "Semua data tinggi dan berat badan 120 murid terisi.", category: "good" },
+            { id: 2, text: "Terdapat 60 kolom tinggi badan dibiarkan kosong.", category: "bad" },
+            { id: 3, text: "Data diambil lebih dari 10 tahun yang lalu.", category: "bad" },
+            { id: 4, text: "Jumlah siswa laki-laki dan perempuan hampir seimbang.", category: "good" },
+            { id: 5, text: "Data umur berisi nilai yang tidak sesuai, seperti 50 tahun.", category: "bad" },
+            { id: 6, text: "Data dikumpulkan dari beberapa kelas berbeda.", category: "good" }
+          ],
+          categories: [
+            { id: "good", label: "👍 Kualitas Baik", color: "#10b981" },
+            { id: "bad", label: "👎 Kualitas Buruk", color: "#ef4444" }
+          ],
+          explanation: "Data berkualitas baik bersifat lengkap, masuk akal, dan mewakili kondisi sebenarnya. Data berkualitas buruk memiliki data kosong, nilai tidak wajar, atau sudah tidak sesuai dengan kondisi saat ini."
+        }
+      ],
+      3: [
+        {
+          type: "sorting",
+          icon: "📊",
+          question: "Urutkan tahapan pembersihan data berikut.",
+          items: [
+            { id: 1, text: "Memeriksa data yang terkumpul.", order: 1 },
+            { id: 2, text: "Menemukan data ganda atau salah.", order: 2 },
+            { id: 3, text: "Memperbaiki atau menghapus data bermasalah.", order: 3 },
+            { id: 4, text: "Mengecek kembali hasil perbaikan data.", order: 4 },
+            { id: 5, text: "Menggunakan data yang sudah bersih.", order: 5 }
+          ],
+          explanation: "Pembersihan data dimulai dari memeriksa data, memperbaiki kesalahan, hingga memastikan data siap digunakan."
+        },
+        {
+          type: "sorting",
+          icon: "🧩",
+          question: "Urutkan tahapan pengolahan data digital berikut.",
+          items: [
+            { id: 1, text: "Menentukan tujuan pengolahan data.", order: 1 },
+            { id: 2, text: "Mengumpulkan data.", order: 2 },
+            { id: 3, text: "Memeriksa dan membersihkan data.", order: 3 },
+            { id: 4, text: "Mengolah atau menganalisis data.", order: 4 },
+            { id: 5, text: "Menarik kesimpulan dari data.", order: 5 }
+          ],
+          explanation: "Pengolahan data dimulai dari menentukan tujuan, mengumpulkan data, membersihkan data, lalu mengolah dan menarik kesimpulan."
+        },
+        {
+          type: "sorting",
+          icon: "🎯",
+          question: "Urutkan penanganan kesalahan data dari yang paling penting hingga yang paling ringan.",
+          items: [
+            { id: 1, text: "Data kosong atau tidak terisi.", order: 1 },
+            { id: 2, text: "Data ganda.", order: 2 },
+            { id: 3, text: "Nilai tidak masuk akal.", order: 3 },
+            { id: 4, text: "Format penulisan tidak sama.", order: 4 },
+            { id: 5, text: "Kesalahan penulisan kecil.", order: 5 }
+          ],
+          explanation: "Kesalahan data perlu ditangani dari yang paling memengaruhi keakuratan data hingga kesalahan kecil."
+        },
+        {
+          type: "sorting",
+          icon: "📥",
+          question: "Urutkan langkah menangani data yang kosong.",
+          items: [
+            { id: 1, text: "Menemukan data yang kosong.", order: 1 },
+            { id: 2, text: "Mencari penyebab data kosong.", order: 2 },
+            { id: 3, text: "Menentukan apakah data perlu diisi atau dihapus.", order: 3 },
+            { id: 4, text: "Memperbaiki data sesuai keputusan.", order: 4 },
+            { id: 5, text: "Mengecek kembali hasil perbaikan.", order: 5 }
+          ],
+          explanation: "Data kosong perlu ditemukan, diperbaiki dengan tepat, dan diperiksa kembali agar data siap digunakan."
+        },
+        {
+          type: "sorting",
+          icon: "🏗️",
+          question: "Urutkan langkah merapikan data agar mudah digunakan.",
+          items: [
+            { id: 1, text: "Memilih data yang diperlukan.", order: 1 },
+            { id: 2, text: "Menyamakan format penulisan data.", order: 2 },
+            { id: 3, text: "Memeriksa kesesuaian isi data.", order: 3 },
+            { id: 4, text: "Menghapus data yang tidak relevan.", order: 4 },
+            { id: 5, text: "Menyiapkan data untuk digunakan.", order: 5 }
+          ],
+          explanation: "Memilih data, menyamakan format penulisan, memeriksa kesesuaian isi, menghapus data yang tidak relevan, meyiapkan daya untuk digunakan."
+        }
+      ],
+      4: [
+        {
+          type: "matching",
+          icon: "🔗",
+          question: "Cocokkan jenis kesalahan data dengan pengertiannya.",
+          pairs: [
+            { id: 1, left: "Data ganda", right: "Data yang tercatat lebih dari satu kali." },
+            { id: 2, left: "Data kosong", right: "Kolom data tidak terisi." },
+            { id: 3, left: "Kesalahan penulisan", right: "Data tertulis tidak sesuai sebenarnya." },
+            { id: 4, left: "Nilai tidak wajar", right: "Nilai terlalu besar atau terlalu kecil." }
+          ],
+          explanation: "Data ganda tercatat lebih dari satu kali, data kosong tidak terisi, kesalahan penulisan tidak sesuai fakta, dan nilai tidak wajar terlalu besar atau terlalu kecil."
+        },
+        {
+          type: "matching",
+          icon: "🧹",
+          question: "Cocokkan kesalahan data dengan cara memperbaikinya.",
+          pairs: [
+            { id: 1, left: "Data ganda", right: "Menghapus salah satu data yang sama." },
+            { id: 2, left: "Data kosong", right: "Mengisi atau menghapus data kosong." },
+            { id: 3, left: "Format tidak sama", right: "Menyamakan format penulisan data." },
+            { id: 4, left: "Kesalahan penulisan", right: "Memperbaiki penulisan data." }
+          ],
+          explanation: "Data ganda dihapus, data kosong diisi atau dihapus, format diseragamkan, dan kesalahan penulisan diperbaiki agar data benar."
+        },
+        {
+          type: "matching",
+          icon: "📊",
+          question: "Cocokkan bentuk data dengan contohnya.",
+          pairs: [
+            { id: 1, left: "Data angka", right: "Umur: 25, Tinggi: 175cm" },
+            { id: 2, left: "Data kategori", right: "Warna: Merah, Hijau, Biru" },
+            { id: 3, left: "Data teks", right: "Review: 'Produk bagus sekali!'" },
+            { id: 4, left: "Data tanggal", right: "Tanggal: 2024-01-15 10:30:00" }
+          ],
+          explanation: "Data angka berisi nilai, data teks berisi tulisan, data tanggal menunjukkan waktu, dan data kategori menunjukkan kelompok tertentu."
+        },
+        {
+          type: "matching",
+          icon: "🛠️",
+          question: "Cocokkan tahap pengolahan data dengan kegiatannya.",
+          pairs: [
+            { id: 1, left: "Pengumpulan data", right: "Mengambil data dari formulir atau tabel." },
+            { id: 2, left: "Pemeriksaan data", right: "Mengecek data yang salah atau kosong." },
+            { id: 3, left: "Perbaikan data", right: "Memperbaiki atau menghapus data bermasalah." },
+            { id: 4, left: "Validasi data", right: "Mengecek kembali data yang sudah diperbaiki." }
+          ],
+          explanation: "Pengumpulan adalah akuisisi data mentah; pemeriksaan (inspeksi) mengidentifikasi masalah; perbaikan (pembersihan) menangani anomali; dan validasi memastikan data sudah memenuhi standar kualitas."
+        },
+        {
+          type: "matching",
+          icon: "⚖️",
+          question: "Cocokkan kondisi data dengan dampaknya.",
+          pairs: [
+            { id: 1, left: "Data tidak lengkap", right: "Hasil analisis menjadi kurang akurat." },
+            { id: 2, left: "Data ganda", right: "Jumlah data menjadi lebih banyak." },
+            { id: 3, left: "Nilai tidak wajar", right: "Rata-rata data menjadi tidak masuk akal." },
+            { id: 4, left: "Data sudah dibersihkan", right: "Hasil pengolahan data lebih dapat dipercaya." }
+          ],
+          explanation: "Data yang tidak lengkap, ganda, atau tidak wajar dapat menghasilkan kesimpulan salah, sedangkan data bersih lebih dapat dipercaya."
+        }
+      ],
+      5: [
+        {
+          type: "multiple_choice",
+          icon: "🧠",
+          question: "Apa yang dimaksud dengan menyaring data digital?",
+          options: [
+            "Memilih data penting dan membuang yang tidak perlu.",
+            "Menambahkan data baru ke dalam dokumen.",
+            "Menggandakan data agar lebih banyak.",
+            "Menghapus semua data lama."
+          ],
+          correct: 0,
+          explanation: "Menyaring data berarti memilih data yang diperlukan dan membuang data yang tidak relevan atau tidak dibutuhkan."
+        },
+        {
+          type: "drag_drop",
+          icon: "🎓",
+          question: "Kelompokkan contoh berikut ke jenis kegiatan pengolahan data yang tepat.",
+          items: [
+            { id: 1, text: "Menghapus data ganda.", category: "perbaikan" },
+            { id: 2, text: "Memilih data sesuai kriteria.", category: "penyaringan" },
+            { id: 3, text: "Memperbaiki penulisan nama.", category: "perbaikan" },
+            { id: 4, text: "Menghapus data kosong.", category: "perbaikan" },
+            { id: 5, text: "Menampilkan data tertentu saja.", category: "penyaringan" }
+          ],
+          categories: [
+            { id: "penyaringan", label: "🎓 Penyaringan Data", color: "#10b981" },
+            { id: "perbaikan", label: "🔍 Perbaikan Data", color: "#3b82f6" },
+          ],
+          explanation: "Penyaringan memilih data tertentu, sedangkan perbaikan memperbaiki kesalahan pada data."
+        },
+        {
+          type: "sorting",
+          icon: "��",
+          question: "Urutkan proses pengolahan data siswa setelah data dimasukkan ke komputer.",
+          items: [
+            { id: 1, text: "Memasukkan data ke tabel.", order: 1 },
+            { id: 2, text: "Mengecek kesesuaian data dengan sumber aslinya.", order: 2 },
+            { id: 3, text: "Memperbaiki data yang salah atau tidak lengkap.", order: 3 },
+            { id: 4, text: "Mengelompokkan data sesuai kategori.", order: 4 },
+            { id: 5, text: "Menampilkan data sesuai kebutuhan.", order: 5 }
+          ],
+          explanation: "Data dimasukkan, dilakukan pengecekan, diperbaiki, dikelompokkan, lalu ditampilkan sesuai kebutuhan."
+        },
+        {
+          type: "matching",
+          icon: "👑",
+          question: "Cocokkan kegiatan berikut dengan tujuan yang benar.",
+          pairs: [
+            { id: 1, left: "Menyaring data nilai murid.", right: "Menampilkan data sesuai kebutuhan." },
+            { id: 2, left: "Menghapus baris kosong.", right: "Menghindari kesalahan informasi." },
+            { id: 3, left: "Menyamakan format tanggal.", right: "Membuat data lebih rapi." },
+            { id: 4, left: "Mengoreksi nama yang salah.", right: "Meningkatkan keakuratan data." }
+          ],
+          explanation: "Menyaring data memisahkan informasi relevan, menghapus baris kosong mencegah error, menyamakan format menjaga konsistensi, dan koreksi nama memastikan validitas."
+        },
+        {
+          type: "multiple_choice",
+          icon: "🏆",
+          question: "Apa akibat jika data yang salah langsung digunakan?",
+          options: [
+            "Proses pengolahan data menjadi lebih cepat.",
+            "Hasil pengolahan data menjadi keliru.",
+            "Jumlah data otomatis bertambah.",
+            "Data lebih mudah dibaca."
+          ],
+          correct: 1,
+          explanation: "Data yang digunakan secara langsung mengakibatkan hasil pengolahan menjadi keliru."
+        }
+      ],
+    };
+    
+
+    let currentScenario = null;
+    let draggedElement = null;
+    let userAnswers = {};
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('#app > div').forEach(el => el.classList.add('hidden'));
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function renderLevelGrid() {
+      const levelGrid = document.getElementById('level-grid');
+      
+      levelGrid.innerHTML = LEVEL_CONFIG.map(level => {
+        const isUnlocked = level.level <= highestLevelUnlocked;
+        const lockClass = isUnlocked ? 'level-unlocked' : 'level-locked';
+        
+        return `
+          <div class="p-4 rounded-2xl shadow-lg ${lockClass} ${isUnlocked ? 'glow-animation' : ''}" 
+               style="background: linear-gradient(135deg, ${level.color} 0%, ${level.color}dd 100%);"
+               data-level="${level.level}"
+               ${isUnlocked ? `onclick="selectLevel(${level.level})"` : ''}>
+            <div class="text-center text-white">
+              <div class="text-4xl mb-2">${level.badge}</div>
+              <p class="text-xl font-bold">${level.level}</p>
+              <p class="text-xs">${level.name}</p>
+              <p class="text-xs mt-1 opacity-90">${level.description}</p>
+              <div class="text-xl mt-2">${isUnlocked ? '✅' : '🔒'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectLevel(level) {
+      if (level > highestLevelUnlocked) {
+        showNotification('⚠️ Level masih terkunci! Selesaikan level sebelumnya dengan skor ≥20');
+        return;
+      }
+      gameState.currentLevel = level;
+      showNotification(`✨ Level ${level} dipilih!`);
+    }
+
+    function showNotification(message) {
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-6 right-6 bg-white rounded-2xl shadow-2xl p-6 text-xl font-bold z-50 pulse-animation';
+      notification.style.color = '#667eea';
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 3000);
+    }
+
+    function loadLeaderboardData() {
+      try {
+        const data = localStorage.getItem('gameHistory');
+        return data ? JSON.parse(data) : [];
+      } catch (e) {
+        console.error('Failed to load leaderboard data', e);
+        return [];
+      }
+    }
+
+    function renderLeaderboard(filterLevel = 'all') {
+      const allData = loadLeaderboardData();
+      
+      let filteredData = allData;
+      if (filterLevel !== 'all') {
+        filteredData = allData.filter(record => record.level === parseInt(filterLevel));
+      }
+
+      // Sort by score (descending), then by time (ascending)
+      filteredData.sort((a, b) => {
+        if (b.score !== a.score) {
+          return b.score - a.score;
+        }
+        return a.time_taken - b.time_taken;
+      });
+
+      // Display Champion Spotlight
+      const championSpotlight = document.getElementById('champion-spotlight');
+      if (allData.length > 0 && filterLevel === 'all') {
+        // Get team with highest total score across all levels
+        const teamStats = {};
+        allData.forEach(record => {
+          if (!teamStats[record.team_name]) {
+            teamStats[record.team_name] = {
+              totalScore: 0,
+              bestTime: Infinity,
+              maxLevel: 0,
+              records: []
+            };
+          }
+          teamStats[record.team_name].totalScore += record.score;
+          teamStats[record.team_name].bestTime = Math.min(teamStats[record.team_name].bestTime, record.time_taken);
+          teamStats[record.team_name].maxLevel = Math.max(teamStats[record.team_name].maxLevel, record.level);
+          teamStats[record.team_name].records.push(record);
+        });
+
+        // Find champion
+        let championTeam = null;
+        let highestScore = 0;
+        for (const [teamName, stats] of Object.entries(teamStats)) {
+          if (stats.totalScore > highestScore) {
+            highestScore = stats.totalScore;
+            championTeam = { name: teamName, ...stats };
+          }
+        }
+
+        if (championTeam) {
+          championSpotlight.classList.remove('hidden');
+          document.getElementById('champion-team-name').textContent = championTeam.name;
+          document.getElementById('champion-score').textContent = championTeam.totalScore;
+          document.getElementById('champion-time').textContent = formatTime(championTeam.bestTime);
+          document.getElementById('champion-level').textContent = championTeam.maxLevel;
+        } else {
+          championSpotlight.classList.add('hidden');
+        }
+      } else {
+        championSpotlight.classList.add('hidden');
+      }
+
+      const tbody = document.getElementById('leaderboard-body');
+      const noDataMessage = document.getElementById('no-data-message');
+      
+      if (filteredData.length === 0) {
+        tbody.innerHTML = '';
+        noDataMessage.classList.remove('hidden');
+        return;
+      }
+
+      noDataMessage.classList.add('hidden');
+      
+      tbody.innerHTML = filteredData.map((record, index) => {
+        const rank = index + 1;
+        const accuracy = Math.round((record.correct_answers / record.total_questions) * 100);
+        const date = new Date(record.timestamp);
+        const formattedDate = `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()} ${date.getHours()}:${date.getMinutes().toString().padStart(2, '0')}`;
+        
+        let rankClass = 'rank-other';
+        let rankIcon = `#${rank}`;
+        if (rank === 1) {
+          rankClass = 'rank-1';
+          rankIcon = '🥇';
+        } else if (rank === 2) {
+          rankClass = 'rank-2';
+          rankIcon = '🥈';
+        } else if (rank === 3) {
+          rankClass = 'rank-3';
+          rankIcon = '🥉';
+        }
+
+        const levelConfig = LEVEL_CONFIG[record.level - 1];
+        
+        return `
+          <tr class="leaderboard-row">
+            <td class="py-4 px-4">
+              <span class="rank-badge ${rankClass}">${rankIcon}</span>
+            </td>
+            <td class="py-4 px-4">
+              <span class="font-bold text-lg" style="color: #1f2937;">${record.team_name}</span>
+            </td>
+            <td class="py-4 px-4 text-center">
+              <span class="px-4 py-2 rounded-xl font-bold text-white" style="background: ${levelConfig.color};">
+                ${record.level} ${levelConfig.badge}
+              </span>
+            </td>
+            <td class="py-4 px-4 text-center">
+              <span class="text-2xl font-bold" style="color: #10b981;">${record.score}</span>
+            </td>
+            <td class="py-4 px-4 text-center">
+              <span class="text-lg font-semibold" style="color: #4b5563;">${record.correct_answers}/${record.total_questions}</span>
+            </td>
+            <td class="py-4 px-4 text-center">
+              <span class="text-lg font-bold" style="color: #f59e0b;">${formatTime(record.time_taken)}</span>
+            </td>
+            <td class="py-4 px-4 text-center">
+              <span class="px-3 py-1 rounded-lg font-bold text-white" style="background: ${accuracy >= 80 ? '#10b981' : accuracy >= 60 ? '#f59e0b' : '#ef4444'};">
+                ${accuracy}%
+              </span>
+            </td>
+            <td class="py-4 px-4 text-center">
+              <span class="text-sm" style="color: #6b7280;">${formattedDate}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setupLeaderboardFilters() {
+      const filterTabs = document.querySelectorAll('.filter-tab');
+      
+      filterTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          // Remove active class from all tabs
+          filterTabs.forEach(t => {
+            t.classList.remove('active-filter');
+            t.style.background = '#e5e7eb';
+            t.style.color = '#4b5563';
+          });
+          
+          // Add active class to clicked tab
+          tab.classList.add('active-filter');
+          tab.style.background = '#667eea';
+          tab.style.color = 'white';
+          
+          // Render leaderboard with filter
+          const filter = tab.dataset.filter;
+          renderLeaderboard(filter);
+        });
+      });
+    }
+
+    function clearLeaderboard() {
+      if (confirm('⚠️ Apakah Anda yakin ingin menghapus semua data hasil misi? Tindakan ini tidak dapat dibatalkan!')) {
+        try {
+          localStorage.removeItem('gameHistory');
+          renderLeaderboard();
+          showNotification('✅ Semua data hasil telah dihapus!');
+        } catch (e) {
+          console.error('Failed to clear leaderboard', e);
+          showNotification('❌ Gagal menghapus data!');
+        }
+      }
+    }
+
+    function startGame() {
+      const teamName = document.getElementById('team-name-input').value.trim();
+      if (!teamName) {
+        showNotification('⚠️ Masukkan nama tim terlebih dahulu!');
+        return;
+      }
+
+      gameState.teamName = teamName;
+      gameState.currentQuestion = 0;
+      gameState.score = 0;
+      gameState.correctAnswers = 0;
+      gameState.totalQuestions = 5;
+      gameState.isAnswered = false;
+      gameState.startTime = Date.now();
+      
+      startTimer();
+      showScreen('game-screen');
+      loadQuestion();
+    }
+
+    function startTimer() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+      }
+      
+      gameState.timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+        document.getElementById('timer-display').textContent = formatTime(elapsed);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+    }
+
+    function loadQuestion() {
+      if (gameState.currentQuestion >= gameState.totalQuestions) {
+        stopTimer();
+        showResults();
+        return;
+      }
+
+      const levelData = LEVEL_DATA[gameState.currentLevel];
+      currentScenario = levelData[gameState.currentQuestion];
+      gameState.isAnswered = false;
+      userAnswers = {};
+
+      const levelConfig = LEVEL_CONFIG[gameState.currentLevel - 1];
+      
+      document.getElementById('current-level-display').textContent = `${gameState.currentLevel} ${levelConfig.badge}`;
+      document.getElementById('team-display').textContent = gameState.teamName;
+      document.getElementById('score-display').textContent = gameState.score;
+      
+      const container = document.getElementById('question-container');
+      
+      if (currentScenario.type === 'multiple_choice') {
+        renderMultipleChoice(container);
+      } else if (currentScenario.type === 'drag_drop') {
+        renderDragDrop(container);
+      } else if (currentScenario.type === 'sorting') {
+        renderSorting(container);
+      } else if (currentScenario.type === 'matching') {
+        renderMatching(container);
+      }
+    }
+
+    function renderMultipleChoice(container) {
+      container.innerHTML = `
+        <div class="text-center mb-8">
+          <div class="text-7xl mb-4">${currentScenario.icon}</div>
+          <h2 class="text-3xl font-bold mb-2" style="color: #667eea;">Soal ${gameState.currentQuestion + 1}/${gameState.totalQuestions}</h2>
+          <p class="text-xl" style="color: #4b5563;">Pilihan Ganda</p>
+        </div>
+        
+        <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl p-6 mb-8">
+          <p class="text-2xl font-semibold text-center" style="color: #1f2937;">${currentScenario.question}</p>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          ${currentScenario.options.map((option, index) => `
+            <button class="option-btn p-6 rounded-xl font-bold text-xl transition-all duration-300 hover:shadow-lg transform hover:scale-105 text-left" 
+                    data-index="${index}"
+                    style="background: white; border: 3px solid #e5e7eb; color: #1f2937;">
+              ${String.fromCharCode(65 + index)}. ${option}
+            </button>
+          `).join('')}
+        </div>
+        
+        <div id="feedback-area" class="hidden rounded-2xl p-6 text-center"></div>
+      `;
+      
+      container.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleMultipleChoiceAnswer(parseInt(btn.dataset.index)));
+      });
+    }
+
+    function handleMultipleChoiceAnswer(selectedIndex) {
+      if (gameState.isAnswered) return;
+      
+      gameState.isAnswered = true;
+      const isCorrect = selectedIndex === currentScenario.correct;
+      
+      if (isCorrect) {
+        gameState.score += 20;
+        gameState.correctAnswers++;
+      }
+      
+      document.getElementById('score-display').textContent = gameState.score;
+      
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === currentScenario.correct) {
+          btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+          btn.style.color = 'white';
+          btn.style.borderColor = '#10b981';
+        } else if (index === selectedIndex && !isCorrect) {
+          btn.style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+          btn.style.color = 'white';
+          btn.style.borderColor = '#ef4444';
+        }
+      });
+      
+      const feedbackArea = document.getElementById('feedback-area');
+      feedbackArea.className = isCorrect ? 'feedback-correct rounded-2xl p-6 text-center text-white' : 'feedback-wrong rounded-2xl p-6 text-center text-white';
+      feedbackArea.innerHTML = `
+        <div class="text-6xl mb-3">${isCorrect ? '🎉' : '💡'}</div>
+        <h3 class="text-3xl font-bold mb-3">${isCorrect ? 'Benar!' : 'Belum Tepat'}</h3>
+        <p class="text-xl mb-6">${currentScenario.explanation}</p>
+        <button id="next-question-btn" class="bg-white font-bold py-4 px-10 rounded-full text-2xl hover:shadow-lg transition-all duration-300 transform hover:scale-105" style="color: #667eea;">
+          ${gameState.currentQuestion + 1 < gameState.totalQuestions ? 'Soal Berikutnya ➡️' : 'Lihat Hasil 🏆'}
+        </button>
+      `;
+      
+      document.getElementById('next-question-btn').addEventListener('click', nextQuestion);
+    }
+
+    function renderDragDrop(container) {
+      container.innerHTML = `
+        <div class="text-center mb-8">
+          <div class="text-7xl mb-4">${currentScenario.icon}</div>
+          <h2 class="text-3xl font-bold mb-2" style="color: #667eea;">Soal ${gameState.currentQuestion + 1}/${gameState.totalQuestions}</h2>
+          <p class="text-xl" style="color: #4b5563;">Drag & Drop</p>
+        </div>
+        
+        <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl p-6 mb-8">
+          <p class="text-2xl font-semibold text-center" style="color: #1f2937;">${currentScenario.question}</p>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-8">
+          <div>
+            <h3 class="text-2xl font-bold mb-4 text-center" style="color: #667eea;">📦 Item yang Tersedia</h3>
+            <div id="items-source" class="space-y-3">
+              ${currentScenario.items.map(item => `
+                <div class="draggable-item p-4 rounded-xl font-semibold text-lg text-center" 
+                     draggable="true"
+                     data-id="${item.id}"
+                     data-category="${item.category}"
+                     style="background: white; border: 2px solid #e5e7eb; color: #1f2937;">
+                  ${item.text}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div>
+            <h3 class="text-2xl font-bold mb-4 text-center" style="color: #667eea;">🎯 Area Kategori</h3>
+            <div class="space-y-4">
+              ${currentScenario.categories.map(cat => `
+                <div class="category-container">
+                  <div class="text-xl font-bold mb-2 text-center px-4 py-2 rounded-lg text-white" style="background: ${cat.color};">
+                    ${cat.label}
+                  </div>
+                  <div class="drop-zone rounded-xl p-4 min-h-[120px]" data-category="${cat.id}">
+                    <p class="text-center text-gray-400 text-sm">Seret item ke sini</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-8 text-center">
+          <button id="check-drag-drop-btn" class="text-white text-2xl font-bold py-5 px-12 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            Cek Jawaban ✅
+          </button>
+        </div>
+        
+        <div id="feedback-area" class="hidden mt-6 rounded-2xl p-6 text-center"></div>
+      `;
+      
+      setupDragAndDrop();
+      
+      document.getElementById('check-drag-drop-btn').addEventListener('click', checkDragDropAnswer);
+    }
+
+    function setupDragAndDrop() {
+      const draggables = document.querySelectorAll('.draggable-item');
+      const dropZones = document.querySelectorAll('.drop-zone');
+      
+      draggables.forEach(item => {
+        item.addEventListener('dragstart', (e) => {
+          draggedElement = e.target;
+          e.target.classList.add('dragging');
+        });
+        
+        item.addEventListener('dragend', (e) => {
+          e.target.classList.remove('dragging');
+        });
+      });
+      
+      dropZones.forEach(zone => {
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zone.classList.add('drag-over');
+        });
+        
+        zone.addEventListener('dragleave', () => {
+          zone.classList.remove('drag-over');
+        });
+        
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zone.classList.remove('drag-over');
+          
+          if (draggedElement) {
+            const placeholder = zone.querySelector('.text-gray-400');
+            if (placeholder) {
+              placeholder.remove();
+            }
+            
+            zone.appendChild(draggedElement);
+            zone.classList.add('filled');
+            userAnswers[draggedElement.dataset.id] = zone.dataset.category;
+          }
+        });
+      });
+    }
+
+    function checkDragDropAnswer() {
+      if (gameState.isAnswered) return;
+      
+      gameState.isAnswered = true;
+      
+      let correctCount = 0;
+      currentScenario.items.forEach(item => {
+        if (userAnswers[item.id] === item.category) {
+          correctCount++;
+        }
+      });
+      
+      const accuracy = correctCount / currentScenario.items.length;
+      const isCorrect = accuracy >= 0.8;
+      
+      if (isCorrect) {
+        gameState.score += 20;
+        gameState.correctAnswers++;
+      }
+      
+      document.getElementById('score-display').textContent = gameState.score;
+      
+      document.querySelectorAll('.draggable-item').forEach(item => {
+        const correctCategory = currentScenario.items.find(i => i.id == item.dataset.id).category;
+        const userCategory = userAnswers[item.dataset.id];
+        
+        if (userCategory === correctCategory) {
+          item.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+          item.style.color = 'white';
+          item.style.borderColor = '#10b981';
+        } else {
+          item.style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+          item.style.color = 'white';
+          item.style.borderColor = '#ef4444';
+        }
+      });
+      
+      const feedbackArea = document.getElementById('feedback-area');
+      feedbackArea.className = isCorrect ? 'feedback-correct rounded-2xl p-6 text-center text-white mt-6' : 'feedback-wrong rounded-2xl p-6 text-center text-white mt-6';
+      feedbackArea.innerHTML = `
+        <div class="text-6xl mb-3">${isCorrect ? '🎉' : '💡'}</div>
+        <h3 class="text-3xl font-bold mb-3">${isCorrect ? 'Benar!' : 'Belum Sempurna'}</h3>
+        <p class="text-xl mb-3">Kamu menjawab benar ${correctCount} dari ${currentScenario.items.length} item</p>
+        <p class="text-xl mb-6">${currentScenario.explanation}</p>
+        <button id="next-question-btn" class="bg-white font-bold py-4 px-10 rounded-full text-2xl hover:shadow-lg transition-all duration-300 transform hover:scale-105" style="color: #667eea;">
+          ${gameState.currentQuestion + 1 < gameState.totalQuestions ? 'Soal Berikutnya ➡️' : 'Lihat Hasil 🏆'}
+        </button>
+      `;
+      
+      document.getElementById('next-question-btn').addEventListener('click', nextQuestion);
+    }
+
+    function renderSorting(container) {
+      const shuffledItems = [...currentScenario.items].sort(() => Math.random() - 0.5);
+      
+      container.innerHTML = `
+        <div class="text-center mb-8">
+          <div class="text-7xl mb-4">${currentScenario.icon}</div>
+          <h2 class="text-3xl font-bold mb-2" style="color: #667eea;">Soal ${gameState.currentQuestion + 1}/${gameState.totalQuestions}</h2>
+          <p class="text-xl" style="color: #4b5563;">Urutkan dengan Benar</p>
+        </div>
+        
+        <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl p-6 mb-8">
+          <p class="text-2xl font-semibold text-center" style="color: #1f2937;">${currentScenario.question}</p>
+        </div>
+        
+        <div class="max-w-3xl mx-auto">
+          <div id="sortable-list" class="space-y-4">
+            ${shuffledItems.map((item, index) => `
+              <div class="sortable-item p-5 rounded-xl font-semibold text-xl flex items-center justify-between" 
+                   draggable="true"
+                   data-id="${item.id}"
+                   data-order="${item.order}"
+                   style="background: white; border: 3px solid #e5e7eb; color: #1f2937;">
+                <span class="flex-1">${item.text}</span>
+                <span class="text-3xl ml-4">��</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div class="mt-8 text-center">
+          <button id="check-sorting-btn" class="text-white text-2xl font-bold py-5 px-12 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            Cek Urutan ✅
+          </button>
+        </div>
+        
+        <div id="feedback-area" class="hidden mt-6 rounded-2xl p-6 text-center"></div>
+      `;
+      
+      setupSorting();
+      
+      document.getElementById('check-sorting-btn').addEventListener('click', checkSortingAnswer);
+    }
+
+    function setupSorting() {
+      const list = document.getElementById('sortable-list');
+      const items = list.querySelectorAll('.sortable-item');
+      
+      let draggedItem = null;
+      
+      items.forEach(item => {
+        item.addEventListener('dragstart', () => {
+          draggedItem = item;
+          setTimeout(() => item.style.opacity = '0.5', 0);
+        });
+        
+        item.addEventListener('dragend', () => {
+          setTimeout(() => item.style.opacity = '1', 0);
+          draggedItem = null;
+        });
+        
+        item.addEventListener('dragover', (e) => {
+          e.preventDefault();
+        });
+        
+        item.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (draggedItem !== item) {
+            const allItems = [...list.querySelectorAll('.sortable-item')];
+            const draggedIndex = allItems.indexOf(draggedItem);
+            const targetIndex = allItems.indexOf(item);
+            
+            if (draggedIndex < targetIndex) {
+              item.after(draggedItem);
+            } else {
+              item.before(draggedItem);
+            }
+          }
+        });
+      });
+    }
+
+    function checkSortingAnswer() {
+      if (gameState.isAnswered) return;
+      
+      gameState.isAnswered = true;
+      
+      const items = document.querySelectorAll('.sortable-item');
+      let correctCount = 0;
+      
+      items.forEach((item, index) => {
+        const correctOrder = parseInt(item.dataset.order);
+        const currentPosition = index + 1;
+        
+        if (correctOrder === currentPosition) {
+          correctCount++;
+          item.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+          item.style.color = 'white';
+          item.style.borderColor = '#10b981';
+        } else {
+          item.style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+          item.style.color = 'white';
+          item.style.borderColor = '#ef4444';
+          
+          const correctLabel = document.createElement('span');
+          correctLabel.className = 'ml-4 px-3 py-1 bg-white text-red-600 rounded-full text-sm font-bold';
+          correctLabel.textContent = `Seharusnya #${correctOrder}`;
+          item.appendChild(correctLabel);
+        }
+      });
+      
+      const accuracy = correctCount / currentScenario.items.length;
+      const isCorrect = accuracy >= 0.8;
+      
+      if (isCorrect) {
+        gameState.score += 20;
+        gameState.correctAnswers++;
+      }
+      
+      document.getElementById('score-display').textContent = gameState.score;
+      
+      const feedbackArea = document.getElementById('feedback-area');
+      feedbackArea.className = isCorrect ? 'feedback-correct rounded-2xl p-6 text-center text-white mt-6' : 'feedback-wrong rounded-2xl p-6 text-center text-white mt-6';
+      feedbackArea.innerHTML = `
+        <div class="text-6xl mb-3">${isCorrect ? '🎉' : '💡'}</div>
+        <h3 class="text-3xl font-bold mb-3">${isCorrect ? 'Urutan Benar!' : 'Urutan Belum Tepat'}</h3>
+        <p class="text-xl mb-3">Kamu mengurutkan benar ${correctCount} dari ${currentScenario.items.length} item</p>
+        <p class="text-xl mb-6">${currentScenario.explanation}</p>
+        <button id="next-question-btn" class="bg-white font-bold py-4 px-10 rounded-full text-2xl hover:shadow-lg transition-all duration-300 transform hover:scale-105" style="color: #667eea;">
+          ${gameState.currentQuestion + 1 < gameState.totalQuestions ? 'Soal Berikutnya ➡️' : 'Lihat Hasil 🏆'}
+        </button>
+      `;
+      
+      document.getElementById('next-question-btn').addEventListener('click', nextQuestion);
+    }
+
+    function renderMatching(container) {
+      const leftItems = currentScenario.pairs.map(p => p.left).sort(() => Math.random() - 0.5);
+      const rightItems = currentScenario.pairs.map(p => p.right).sort(() => Math.random() - 0.5);
+      
+      container.innerHTML = `
+        <div class="text-center mb-8">
+          <div class="text-7xl mb-4">${currentScenario.icon}</div>
+          <h2 class="text-3xl font-bold mb-2" style="color: #667eea;">Soal ${gameState.currentQuestion + 1}/${gameState.totalQuestions}</h2>
+          <p class="text-xl" style="color: #4b5563;">Cocokkan Pasangan</p>
+        </div>
+        
+        <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl p-6 mb-8">
+          <p class="text-2xl font-semibold text-center" style="color: #1f2937;">${currentScenario.question}</p>
+          <p class="text-lg text-center mt-2" style="color: #6b7280;">Klik item dari kolom kiri, lalu klik pasangannya di kolom kanan</p>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-8">
+          <div>
+            <h3 class="text-2xl font-bold mb-4 text-center" style="color: #667eea;">Istilah</h3>
+            <div class="space-y-3">
+              ${leftItems.map(item => `
+                <div class="match-item left-item p-4 rounded-xl font-semibold text-lg text-center cursor-pointer transition-all duration-300 hover:scale-105" 
+                     data-value="${item}"
+                     style="background: white; border: 3px solid #e5e7eb; color: #1f2937;">
+                  ${item}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div>
+            <h3 class="text-2xl font-bold mb-4 text-center" style="color: #667eea;">Definisi/Tindakan</h3>
+            <div class="space-y-3">
+              ${rightItems.map(item => `
+                <div class="match-item right-item p-4 rounded-xl font-semibold text-lg text-center cursor-pointer transition-all duration-300 hover:scale-105" 
+                     data-value="${item}"
+                     style="background: white; border: 3px solid #e5e7eb; color: #1f2937;">
+                  ${item}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-8 text-center">
+          <button id="check-matching-btn" class="text-white text-2xl font-bold py-5 px-12 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            Cek Pasangan ✅
+          </button>
+        </div>
+        
+        <div id="feedback-area" class="hidden mt-6 rounded-2xl p-6 text-center"></div>
+      `;
+      
+      setupMatching();
+      
+      document.getElementById('check-matching-btn').addEventListener('click', checkMatchingAnswer);
+    }
+
+    function setupMatching() {
+      let selectedLeft = null;
+      let selectedRight = null;
+      const matches = [];
+      
+      document.querySelectorAll('.left-item').forEach(item => {
+        item.addEventListener('click', () => {
+          document.querySelectorAll('.left-item').forEach(i => {
+            i.style.borderColor = '#e5e7eb';
+            i.style.transform = 'scale(1)';
+          });
+          
+          selectedLeft = item.dataset.value;
+          item.style.borderColor = '#667eea';
+          item.style.transform = 'scale(1.05)';
+          
+          if (selectedRight) {
+            matches.push({ left: selectedLeft, right: selectedRight });
+            userAnswers[selectedLeft] = selectedRight;
+            
+            item.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            item.style.color = 'white';
+            item.style.pointerEvents = 'none';
+            
+            const rightItem = document.querySelector(`.right-item[data-value="${selectedRight}"]`);
+            rightItem.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            rightItem.style.color = 'white';
+            rightItem.style.pointerEvents = 'none';
+            
+            selectedLeft = null;
+            selectedRight = null;
+          }
+        });
+      });
+      
+      document.querySelectorAll('.right-item').forEach(item => {
+        item.addEventListener('click', () => {
+          document.querySelectorAll('.right-item').forEach(i => {
+            i.style.borderColor = '#e5e7eb';
+            i.style.transform = 'scale(1)';
+          });
+          
+          selectedRight = item.dataset.value;
+          item.style.borderColor = '#667eea';
+          item.style.transform = 'scale(1.05)';
+          
+          if (selectedLeft) {
+            matches.push({ left: selectedLeft, right: selectedRight });
+            userAnswers[selectedLeft] = selectedRight;
+            
+            const leftItem = document.querySelector(`.left-item[data-value="${selectedLeft}"]`);
+            leftItem.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            leftItem.style.color = 'white';
+            leftItem.style.pointerEvents = 'none';
+            
+            item.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            item.style.color = 'white';
+            item.style.pointerEvents = 'none';
+            
+            selectedLeft = null;
+            selectedRight = null;
+          }
+        });
+      });
+    }
+
+    function checkMatchingAnswer() {
+      if (gameState.isAnswered) return;
+      
+      gameState.isAnswered = true;
+      
+      let correctCount = 0;
+      
+      currentScenario.pairs.forEach(pair => {
+        if (userAnswers[pair.left] === pair.right) {
+          correctCount++;
+          
+          const leftItem = document.querySelector(`.left-item[data-value="${pair.left}"]`);
+          const rightItem = document.querySelector(`.right-item[data-value="${pair.right}"]`);
+          
+          leftItem.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+          rightItem.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+        } else {
+          const leftItem = document.querySelector(`.left-item[data-value="${pair.left}"]`);
+          if (leftItem && userAnswers[pair.left]) {
+            leftItem.style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+            const wrongRight = document.querySelector(`.right-item[data-value="${userAnswers[pair.left]}"]`);
+            if (wrongRight) {
+              wrongRight.style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+            }
+          }
+        }
+      });
+      
+      const accuracy = correctCount / currentScenario.pairs.length;
+      const isCorrect = accuracy >= 0.75;
+      
+      if (isCorrect) {
+        gameState.score += 20;
+        gameState.correctAnswers++;
+      }
+      
+      document.getElementById('score-display').textContent = gameState.score;
+      
+      const feedbackArea = document.getElementById('feedback-area');
+      feedbackArea.className = isCorrect ? 'feedback-correct rounded-2xl p-6 text-center text-white mt-6' : 'feedback-wrong rounded-2xl p-6 text-center text-white mt-6';
+      feedbackArea.innerHTML = `
+        <div class="text-6xl mb-3">${isCorrect ? '🎉' : '💡'}</div>
+        <h3 class="text-3xl font-bold mb-3">${isCorrect ? 'Pasangan Tepat!' : 'Belum Semua Cocok'}</h3>
+        <p class="text-xl mb-3">Kamu mencocokkan benar ${correctCount} dari ${currentScenario.pairs.length} pasangan</p>
+        <p class="text-xl mb-6">${currentScenario.explanation}</p>
+        <button id="next-question-btn" class="bg-white font-bold py-4 px-10 rounded-full text-2xl hover:shadow-lg transition-all duration-300 transform hover:scale-105" style="color: #667eea;">
+          ${gameState.currentQuestion + 1 < gameState.totalQuestions ? 'Soal Berikutnya ➡️' : 'Lihat Hasil 🏆'}
+        </button>
+      `;
+      
+      document.getElementById('next-question-btn').addEventListener('click', nextQuestion);
+    }
+
+    function nextQuestion() {
+      gameState.currentQuestion++;
+      loadQuestion();
+    }
+
+    function showResults() {
+      const timeTaken = Math.floor((Date.now() - gameState.startTime) / 1000);
+      const accuracy = Math.round((gameState.correctAnswers / gameState.totalQuestions) * 100);
+      const levelConfig = LEVEL_CONFIG[gameState.currentLevel - 1];
+      
+      document.getElementById('final-level').textContent = `${gameState.currentLevel} ${levelConfig.badge}`;
+      document.getElementById('final-score').textContent = gameState.score;
+      document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('final-time').textContent = formatTime(timeTaken);
+      
+      const resultIcon = document.getElementById('result-icon');
+      const resultTitle = document.getElementById('result-title');
+      const resultMessage = document.getElementById('result-message');
+      const resultTeamName = document.getElementById('result-team-name');
+      
+      resultTeamName.textContent = `Tim: ${gameState.teamName}`;
+      
+      const nextLevelBtn = document.getElementById('next-level-btn');
+      const retryLevelBtn = document.getElementById('retry-level-btn');
+      
+      if (gameState.score >= 20) {
+        resultIcon.textContent = '🎉';
+        resultTitle.textContent = 'Level Selesai!';
+        resultMessage.textContent = accuracy >= 80 ? 'Luar biasa! Performa sempurna!' : 'Bagus! Kamu berhasil melewati level ini!';
+        
+        if (gameState.currentLevel < 5) {
+          nextLevelBtn.classList.remove('hidden');
+          retryLevelBtn.classList.add('hidden');
+          highestLevelUnlocked = Math.max(highestLevelUnlocked, gameState.currentLevel + 1);
+        } else {
+          resultTitle.textContent = '👑 MASTER AI AGENT! 👑';
+          resultMessage.textContent = 'Selamat! Kamu telah menyelesaikan semua level! Kamu adalah Master AI Agent sejati!';
+          nextLevelBtn.classList.add('hidden');
+          retryLevelBtn.classList.add('hidden');
+        }
+      } else {
+        resultIcon.textContent = '💪';
+        resultTitle.textContent = 'Belum Berhasil';
+        resultMessage.textContent = 'Skor minimal 20. Ayo, coba lagi!';
+        nextLevelBtn.classList.add('hidden');
+        retryLevelBtn.classList.remove('hidden');
+      }
+      
+      // Save to localStorage
+      const gameRecord = {
+        id: `game_${Date.now()}`,
+        team_name: gameState.teamName,
+        level: gameState.currentLevel,
+        score: gameState.score,
+        correct_answers: gameState.correctAnswers,
+        total_questions: gameState.totalQuestions,
+        time_taken: timeTaken,
+        timestamp: new Date().toISOString()
+      };
+      
+      try {
+        let history = JSON.parse(localStorage.getItem('gameHistory') || '[]');
+        history.unshift(gameRecord);
+        history = history.slice(0, 50); // Keep only last 50 records
+        localStorage.setItem('gameHistory', JSON.stringify(history));
+      } catch (e) {
+        console.error('Failed to save to localStorage', e);
+      }
+      
+      showScreen('result-screen');
+    }
+
+    // Event Listeners
+    document.getElementById('start-game-btn').addEventListener('click', startGame);
+
+    document.getElementById('next-level-btn').addEventListener('click', () => {
+      gameState.currentLevel++;
+      renderLevelGrid();
+      renderLeaderboard();
+      showScreen('main-menu-screen');
+    });
+
+    document.getElementById('retry-level-btn').addEventListener('click', () => {
+      startGame();
+    });
+
+    document.getElementById('back-to-menu-btn').addEventListener('click', () => {
+      renderLevelGrid();
+      renderLeaderboard();
+      showScreen('main-menu-screen');
+    });
+
+    document.getElementById('clear-history-btn').addEventListener('click', clearLeaderboard);
+    
+    document.getElementById('refresh-leaderboard-btn').addEventListener('click', () => {
+      renderLeaderboard();
+      showNotification('🔄 Data berhasil di-refresh!');
+    });
+
+    // Initialize
+    function init() {
+      renderLevelGrid();
+      setupLeaderboardFilters();
+      renderLeaderboard();
+      showScreen('main-menu-screen');
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b7f803e376c229b',t:'MTc2NzQxMTkwMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
