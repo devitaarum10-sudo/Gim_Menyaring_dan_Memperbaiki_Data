@@ -14,7 +14,7 @@
     
     html, body {
       height: 100%;
-      overflow: hidden;
+      overflow: auto;
     }
     
     @keyframes slideIn {
@@ -191,7 +191,7 @@
     <div class="max-w-6xl mx-auto">
      <div class="bg-white rounded-3xl shadow-2xl p-8 mb-8">
       <div class="text-center mb-6">
-       <div class="text-8xl mb-4">
+       <div class="text-4xl md:text-8xl">
         🕵️
        </div>
        <h1 id="game-title" class="text-5xl font-bold mb-4" style="color: #667eea;">Agen Data: Misi Pembersihan</h1>
@@ -211,12 +211,12 @@
      </div>
      <div class="bg-white rounded-3xl shadow-2xl p-8 mb-8">
       <h2 class="text-3xl font-bold mb-6 text-center" style="color: #667eea;">Pilih Level:</h2>
-      <div id="level-grid" class="grid grid-cols-5 gap-4"><!-- Levels will be generated here -->
+      <div id="level-grid" class="grid grid-cols-2 md:grid-cols-5"><!-- Levels will be generated here -->
       </div>
      </div>
      <div class="bg-white rounded-3xl shadow-2xl p-8"><!-- Champion Spotlight -->
       <div id="champion-spotlight" class="hidden mb-8 p-8 rounded-3xl text-center glow-animation" style="background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);">
-       <div class="text-8xl mb-4">
+       <div class="text-4xl md:text-8xl">
         👑🏆👑
        </div>
        <h2 class="text-5xl font-bold mb-4" style="color: #92400e;">JUARA 1</h2>
@@ -730,6 +730,38 @@
       return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
     }
 
+    function handleTouchMove(e) {
+  if (e.cancelable) e.preventDefault(); // Mencegah layar scroll saat drag
+  const touch = e.touches[0];
+  const draggedItem = e.target;
+  
+  // Membuat elemen mengikuti ujung jari
+  draggedItem.style.position = 'fixed';
+  draggedItem.style.zIndex = '1000';
+  draggedItem.style.left = (touch.clientX - draggedItem.offsetWidth / 2) + 'px';
+  draggedItem.style.top = (touch.clientY - draggedItem.offsetHeight / 2) + 'px';
+}
+
+    function handleTouchEnd(e) {
+      const touch = e.changedTouches[0];
+      const draggedItem = e.target;
+  
+      // Kembalikan posisi awal agar tidak menutupi layar
+      draggedItem.style.position = '';
+      draggedItem.style.left = '';
+      draggedItem.style.top = '';
+  
+      // Cek apakah dilepas di atas kotak drop (Drop Zone)
+      const dropZone = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('.drop-zone');
+  
+      if (dropZone) {
+      const category = dropZone.dataset.category;
+      const itemId = draggedItem.dataset.id;
+      // Panggil logika drop bawaan gim Anda
+       handleDropLogic(itemId, category, dropZone); 
+      }
+    }
+    
     function showScreen(screenId) {
       document.querySelectorAll('#app > div').forEach(el => el.classList.add('hidden'));
       document.getElementById(screenId).classList.remove('hidden');
@@ -1162,6 +1194,9 @@
           e.target.classList.add('dragging');
         });
         
+        item.addEventListener('touchmove', handleTouchMove, { passive: false });
+        item.addEventListener('touchend', handleTouchEnd);
+
         item.addEventListener('dragend', (e) => {
           e.target.classList.remove('dragging');
         });
